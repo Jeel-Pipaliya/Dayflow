@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dayflow_attendance_internal_user,dayflow.attendance.internal_user,model_dayflow_attendance,base.group_user,1,1,1,0
+access_dayflow_attendance_employee,dayflow.attendance.employee,model_dayflow_attendance,dayflow_core.group_dayflow_employee,1,1,1,0
+access_dayflow_attendance_hr_officer,dayflow.attendance.hr_officer,model_dayflow_attendance,dayflow_core.group_dayflow_hr_officer,1,1,1,1
+access_dayflow_attendance_admin,dayflow.attendance.admin,model_dayflow_attendance,dayflow_core.group_dayflow_admin,1,1,1,1
