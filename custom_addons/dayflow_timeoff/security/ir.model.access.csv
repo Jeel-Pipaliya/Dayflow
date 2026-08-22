@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_timeoff_type_employee,timeoff.type.employee,model_dayflow_timeoff_type,group_timeoff_employee,1,0,0,0
+access_timeoff_type_admin,timeoff.type.admin,model_dayflow_timeoff_type,group_timeoff_admin,1,1,1,1
+access_timeoff_allocation_employee,timeoff.allocation.employee,model_dayflow_timeoff_allocation,group_timeoff_employee,1,0,0,0
+access_timeoff_allocation_admin,timeoff.allocation.admin,model_dayflow_timeoff_allocation,group_timeoff_admin,1,1,1,1
+access_timeoff_request_employee,timeoff.request.employee,model_dayflow_timeoff_request,group_timeoff_employee,1,1,1,0
+access_timeoff_request_admin,timeoff.request.admin,model_dayflow_timeoff_request,group_timeoff_admin,1,1,1,1

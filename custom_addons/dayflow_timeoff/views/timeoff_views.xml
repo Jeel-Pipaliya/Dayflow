@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Time-Off Request Form View -->
+        <record id="view_dayflow_timeoff_request_form" model="ir.ui.view">
+            <field name="name">dayflow.timeoff.request.form</field>
+            <field name="model">dayflow.timeoff.request</field>
+            <field name="arch" type="xml">
+                <form string="Time-Off Request">
+                    <header>
+                        <button name="action_approve" type="object" string="Approve" class="oe_highlight" invisible="state != 'pending'" groups="dayflow_timeoff.group_timeoff_admin"/>
+                        <button name="action_reject" type="object" string="Reject" invisible="state != 'pending'" groups="dayflow_timeoff.group_timeoff_admin"/>
+                        <field name="state" widget="statusbar" statusbar_visible="pending,approved,rejected"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="employee_id" readonly="state != 'pending'"/>
+                                <field name="leave_type_id" readonly="state != 'pending'"/>
+                                <field name="start_date" readonly="state != 'pending'"/>
+                                <field name="end_date" readonly="state != 'pending'"/>
+                            </group>
+                            <group>
+                                <field name="duration"/>
+                                <field name="attachment" filename="attachment_name"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="remarks" placeholder="Add remarks..." readonly="state != 'pending'"/>
+                            <field name="admin_comment" groups="dayflow_timeoff.group_timeoff_admin" placeholder="Admin comments..."/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <!-- Time-Off Request Tree View -->
+        <record id="view_dayflow_timeoff_request_tree" model="ir.ui.view">
+            <field name="name">dayflow.timeoff.request.tree</field>
+            <field name="model">dayflow.timeoff.request</field>
+            <field name="arch" type="xml">
+                <tree string="Time-Off Requests" decoration-info="state == 'pending'" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'">
+                    <field name="employee_id"/>
+                    <field name="leave_type_id"/>
+                    <field name="start_date"/>
+                    <field name="end_date"/>
+                    <field name="duration"/>
+                    <field name="state" widget="badge" decoration-info="state == 'pending'" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'"/>
+                </tree>
+            </field>
+        </record>
+
+        <!-- Time-Off Request Calendar View -->
+        <record id="view_dayflow_timeoff_request_calendar" model="ir.ui.view">
+            <field name="name">dayflow.timeoff.request.calendar</field>
+            <field name="model">dayflow.timeoff.request</field>
+            <field name="arch" type="xml">
+                <calendar string="Time-Off Calendar" date_start="start_date" date_stop="end_date" color="leave_type_id" event_open_popup="True">
+                    <field name="employee_id"/>
+                    <field name="state"/>
+                </calendar>
+            </field>
+        </record>
+
+        <!-- Time-Off Allocation Tree View -->
+        <record id="view_dayflow_timeoff_allocation_tree" model="ir.ui.view">
+            <field name="name">dayflow.timeoff.allocation.tree</field>
+            <field name="model">dayflow.timeoff.allocation</field>
+            <field name="arch" type="xml">
+                <tree string="Time-Off Allocations">
+                    <field name="employee_id"/>
+                    <field name="leave_type_id"/>
+                    <field name="allocated_days"/>
+                    <field name="used_days"/>
+                    <field name="remaining_days"/>
+                </tree>
+            </field>
+        </record>
+        
+        <!-- Actions -->
+        <record id="action_timeoff_request_my" model="ir.actions.act_window">
+            <field name="name">My Requests</field>
+            <field name="res_model">dayflow.timeoff.request</field>
+            <field name="view_mode">tree,form,calendar</field>
+            <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+            <field name="context">{'default_employee_id': uid}</field>
+        </record>
+
+        <record id="action_timeoff_request_all" model="ir.actions.act_window">
+            <field name="name">All Requests</field>
+            <field name="res_model">dayflow.timeoff.request</field>
+            <field name="view_mode">tree,form,calendar</field>
+        </record>
+
+        <record id="action_timeoff_allocation_my" model="ir.actions.act_window">
+            <field name="name">My Allocations</field>
+            <field name="res_model">dayflow.timeoff.allocation</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+        </record>
+
+        <record id="action_timeoff_allocation_all" model="ir.actions.act_window">
+            <field name="name">All Allocations</field>
+            <field name="res_model">dayflow.timeoff.allocation</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <!-- Menus -->
+        <menuitem id="menu_timeoff_root" name="Time Off" sequence="30"/>
+        
+        <!-- Employee Menus -->
+        <menuitem id="menu_timeoff_my_requests" name="My Requests" parent="menu_timeoff_root" action="action_timeoff_request_my" sequence="10"/>
+        <menuitem id="menu_timeoff_my_allocations" name="My Allocations" parent="menu_timeoff_root" action="action_timeoff_allocation_my" sequence="11"/>
+
+        <!-- Admin Menus -->
+        <menuitem id="menu_timeoff_admin" name="Administration" parent="menu_timeoff_root" sequence="90" groups="dayflow_timeoff.group_timeoff_admin"/>
+        <menuitem id="menu_timeoff_all_requests" name="All Requests" parent="menu_timeoff_admin" action="action_timeoff_request_all" sequence="10"/>
+        <menuitem id="menu_timeoff_all_allocations" name="All Allocations" parent="menu_timeoff_admin" action="action_timeoff_allocation_all" sequence="11"/>
+    </data>
+</odoo>
