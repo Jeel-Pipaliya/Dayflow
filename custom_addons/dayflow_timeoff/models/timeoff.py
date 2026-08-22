@@ -55,7 +55,7 @@ class DayflowTimeoffRequest(models.Model):
     leave_type_id = fields.Many2one('dayflow.timeoff.type', string='Leave Type', required=True)
     start_date = fields.Date(string='Start Date', required=True)
     end_date = fields.Date(string='End Date', required=True)
-    duration = fields.Float(string='Duration (Days)', compute='_compute_duration', store=True, readonly=False)
+    duration = fields.Float(string='Duration (Days)', compute='_compute_duration', store=True)
     remarks = fields.Text(string='Remarks')
     attachment = fields.Binary(string='Attachment')
     state = fields.Selection([

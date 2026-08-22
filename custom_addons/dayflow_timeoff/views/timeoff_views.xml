@@ -83,7 +83,6 @@
             <field name="res_model">dayflow.timeoff.request</field>
             <field name="view_mode">tree,form,calendar</field>
             <field name="domain">[('employee_id.user_id', '=', uid)]</field>
-            <field name="context">{'default_employee_id': uid}</field>
         </record>
 
         <record id="action_timeoff_request_all" model="ir.actions.act_window">
