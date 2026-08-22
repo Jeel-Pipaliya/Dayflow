@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- ═══════════════════════════════════════════════════════════════════
+             ATTENDANCE STATUS AND NOTIFICATION TEMPLATES
+             ═══════════════════════════════════════════════════════════════════ -->
+        <template id="dayflow_attendance_status_badge" name="Dayflow Attendance Status Badge">
+            <span t-if="status == 'present'" class="badge bg-success-subtle text-success border border-success px-2 py-1">
+                <i class="fa fa-check-circle me-1"/> Present
+            </span>
+            <span t-elif="status == 'half_day'" class="badge bg-warning-subtle text-warning border border-warning px-2 py-1">
+                <i class="fa fa-adjust me-1"/> Half-day
+            </span>
+            <span t-elif="status == 'leave'" class="badge bg-info-subtle text-info border border-info px-2 py-1">
+                <i class="fa fa-calendar-minus-o me-1"/> On Leave
+            </span>
+            <span t-elif="status == 'absent'" class="badge bg-danger-subtle text-danger border border-danger px-2 py-1">
+                <i class="fa fa-times-circle me-1"/> Absent
+            </span>
+        </template>
+    </data>
+</odoo>

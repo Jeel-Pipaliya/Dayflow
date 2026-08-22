@@ -1,0 +1,383 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         1. SEARCH VIEW
+         ═══════════════════════════════════════════════════════════════════ -->
+    <record id="view_dayflow_attendance_search" model="ir.ui.view">
+        <field name="name">dayflow.attendance.search</field>
+        <field name="model">dayflow.attendance</field>
+        <field name="arch" type="xml">
+            <search string="Search Attendance">
+                <field name="employee_id" string="Employee"/>
+                <field name="department_id" string="Department"/>
+                <field name="date" string="Date"/>
+                <field name="status" string="Status"/>
+                <field name="notes" string="Notes"/>
+
+                <!-- Quick Filters -->
+                <filter string="My Attendance" name="my_attendance" domain="[('employee_id.user_id', '=', uid)]"/>
+                <separator/>
+                <filter string="Today" name="today" domain="[('date', '=', context_today())]"/>
+                <filter string="This Week" name="this_week" domain="[('date', '&gt;=', (context_today() - datetime.timedelta(days=context_today().weekday())).strftime('%Y-%m-%d')), ('date', '&lt;=', (context_today() + datetime.timedelta(days=6-context_today().weekday())).strftime('%Y-%m-%d'))]"/>
+                <filter string="This Month" name="this_month" domain="[('date', '&gt;=', (context_today().replace(day=1)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter string="Present" name="status_present" domain="[('status', '=', 'present')]"/>
+                <filter string="Half-Day" name="status_half_day" domain="[('status', '=', 'half_day')]"/>
+                <filter string="Leave" name="status_leave" domain="[('status', '=', 'leave')]"/>
+                <filter string="Absent" name="status_absent" domain="[('status', '=', 'absent')]"/>
+                <separator/>
+                <filter string="Currently Checked In" name="checked_in_now" domain="[('check_in', '!=', False), ('check_out', '=', False)]"/>
+                <filter string="With Overtime (Extra Hours)" name="with_overtime" domain="[('extra_hours', '&gt;', 0)]"/>
+
+                <!-- Group By Options -->
+                <group expand="0" string="Group By">
+                    <filter string="Employee" name="group_employee" context="{'group_by': 'employee_id'}"/>
+                    <filter string="Department" name="group_department" context="{'group_by': 'department_id'}"/>
+                    <filter string="Date (Day)" name="group_date_day" context="{'group_by': 'date:day'}"/>
+                    <filter string="Date (Week)" name="group_date_week" context="{'group_by': 'date:week'}"/>
+                    <filter string="Date (Month)" name="group_date_month" context="{'group_by': 'date:month'}"/>
+                    <filter string="Status" name="group_status" context="{'group_by': 'status'}"/>
+                </group>
+
+                <!-- Search Panel for Fast Categorization -->
+                <searchpanel>
+                    <field name="status" icon="fa-check-circle" enable_counters="1"/>
+                    <field name="department_id" icon="fa-building" enable_counters="1" groups="dayflow_core.group_dayflow_hr_officer"/>
+                </searchpanel>
+            </search>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         2. EMPLOYEE LIST / TREE VIEW (Self-Service)
+         Wireframe columns: Date | Check In | Check Out | Work Hours | Extra Hours | Status
+         ═══════════════════════════════════════════════════════════════════ -->
+    <record id="view_dayflow_attendance_tree_employee" model="ir.ui.view">
+        <field name="name">dayflow.attendance.tree.employee</field>
+        <field name="model">dayflow.attendance</field>
+        <field name="arch" type="xml">
+            <tree string="My Attendance History" decoration-danger="status == 'absent'" decoration-warning="status == 'half_day'" decoration-info="status == 'leave'" default_order="date desc, check_in desc">
+                <field name="date" widget="date"/>
+                <field name="check_in" widget="datetime" options="{'format': 'hh:mm a'}"/>
+                <field name="check_out" widget="datetime" options="{'format': 'hh:mm a'}"/>
+                <field name="worked_hours" widget="float_time" sum="Total Work Hours"/>
+                <field name="extra_hours" widget="float_time" sum="Total Extra Hours"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'present'"
+                       decoration-danger="status == 'absent'"
+                       decoration-warning="status == 'half_day'"
+                       decoration-info="status == 'leave'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         3. ADMIN / HR LIST / TREE VIEW (Management Overview)
+         Wireframe columns: Employee | Date | Check In | Check Out | Work Hours | Extra Hours | Status
+         ═══════════════════════════════════════════════════════════════════ -->
+    <record id="view_dayflow_attendance_tree_admin" model="ir.ui.view">
+        <field name="name">dayflow.attendance.tree.admin</field>
+        <field name="model">dayflow.attendance</field>
+        <field name="arch" type="xml">
+            <tree string="All Employee Attendances" decoration-danger="status == 'absent'" decoration-warning="status == 'half_day'" decoration-info="status == 'leave'" default_order="date desc, check_in desc">
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="department_id" optional="show"/>
+                <field name="date" widget="date"/>
+                <field name="check_in" widget="datetime"/>
+                <field name="check_out" widget="datetime"/>
+                <field name="worked_hours" widget="float_time" sum="Total Hours"/>
+                <field name="extra_hours" widget="float_time" sum="Total Overtime"/>
+                <field name="status" widget="badge"
+                       decoration-success="status == 'present'"
+                       decoration-danger="status == 'absent'"
+                       decoration-warning="status == 'half_day'"
+                       decoration-info="status == 'leave'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         4. FORM VIEW
+         ═══════════════════════════════════════════════════════════════════ -->
+    <record id="view_dayflow_attendance_form" model="ir.ui.view">
+        <field name="name">dayflow.attendance.form</field>
+        <field name="model">dayflow.attendance</field>
+        <field name="arch" type="xml">
+            <form string="Dayflow Attendance Record">
+                <header>
+                    <button name="action_manual_check_out"
+                            string="Check Out"
+                            type="object"
+                            class="btn-primary"
+                            invisible="check_out != False"/>
+                    <button name="action_set_present"
+                            string="Mark Present"
+                            type="object"
+                            invisible="status == 'present'"
+                            groups="dayflow_core.group_dayflow_hr_officer"/>
+                    <button name="action_set_half_day"
+                            string="Mark Half-Day"
+                            type="object"
+                            invisible="status == 'half_day'"
+                            groups="dayflow_core.group_dayflow_hr_officer"/>
+                    <button name="action_set_leave"
+                            string="Mark Leave"
+                            type="object"
+                            invisible="status == 'leave'"
+                            groups="dayflow_core.group_dayflow_hr_officer"/>
+                    <button name="action_set_absent"
+                            string="Mark Absent"
+                            type="object"
+                            invisible="status == 'absent'"
+                            groups="dayflow_core.group_dayflow_hr_officer"/>
+                    <field name="status" widget="statusbar" statusbar_visible="present,half_day,leave,absent"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="employee_id" class="oe_edit_only"/>
+                        <h1>
+                            <field name="employee_id" placeholder="Select Employee..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Session &amp; Timing">
+                            <field name="date"/>
+                            <field name="check_in"/>
+                            <field name="check_out"/>
+                            <field name="standard_hours" groups="dayflow_core.group_dayflow_hr_officer"/>
+                        </group>
+                        <group string="Duration &amp; Metrics">
+                            <field name="worked_hours" widget="float_time"/>
+                            <field name="extra_hours" widget="float_time"/>
+                            <field name="department_id" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes &amp; Details" name="notes_page">
+                            <field name="notes" placeholder="Add optional remarks or supervisor notes regarding this attendance record..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         5. KANBAN VIEW
+         ═══════════════════════════════════════════════════════════════════ -->
+    <record id="view_dayflow_attendance_kanban" model="ir.ui.view">
+        <field name="name">dayflow.attendance.kanban</field>
+        <field name="model">dayflow.attendance</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_mobile" sample="1" default_group_by="status">
+                <field name="employee_id"/>
+                <field name="date"/>
+                <field name="check_in"/>
+                <field name="check_out"/>
+                <field name="worked_hours"/>
+                <field name="extra_hours"/>
+                <field name="status"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div t-attf-class="oe_kanban_global_click p-3 rounded shadow-sm border">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <strong class="fs-6 text-primary"><field name="employee_id"/></strong>
+                                <field name="status" widget="badge"
+                                       decoration-success="status == 'present'"
+                                       decoration-danger="status == 'absent'"
+                                       decoration-warning="status == 'half_day'"
+                                       decoration-info="status == 'leave'"/>
+                            </div>
+                            <div class="text-muted small mb-1">
+                                <i class="fa fa-calendar me-1"/> <field name="date"/>
+                            </div>
+                            <div class="small mb-1">
+                                <i class="fa fa-sign-in text-success me-1"/> <strong>In:</strong> <field name="check_in" widget="datetime"/>
+                            </div>
+                            <div class="small mb-2" t-if="record.check_out.raw_value">
+                                <i class="fa fa-sign-out text-danger me-1"/> <strong>Out:</strong> <field name="check_out" widget="datetime"/>
+                            </div>
+                            <div class="d-flex justify-content-between border-top pt-2 mt-2">
+                                <span class="badge bg-light text-dark border">
+                                    <i class="fa fa-clock-o me-1"/> <field name="worked_hours" widget="float_time"/> hrs
+                                </span>
+                                <span t-if="record.extra_hours.raw_value &gt; 0" class="badge bg-warning-subtle text-warning border">
+                                    <i class="fa fa-bolt me-1"/> +<field name="extra_hours" widget="float_time"/> OT
+                                </span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         6. CALENDAR VIEW
+         ═══════════════════════════════════════════════════════════════════ -->
+    <record id="view_dayflow_attendance_calendar" model="ir.ui.view">
+        <field name="name">dayflow.attendance.calendar</field>
+        <field name="model">dayflow.attendance</field>
+        <field name="arch" type="xml">
+            <calendar string="Attendance Calendar" date_start="check_in" date_stop="check_out" color="employee_id" mode="month">
+                <field name="employee_id"/>
+                <field name="worked_hours"/>
+                <field name="status"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         7. PIVOT & GRAPH VIEWS (For HR Analytics)
+         ═══════════════════════════════════════════════════════════════════ -->
+    <record id="view_dayflow_attendance_pivot" model="ir.ui.view">
+        <field name="name">dayflow.attendance.pivot</field>
+        <field name="model">dayflow.attendance</field>
+        <field name="arch" type="xml">
+            <pivot string="Attendance Analysis" sample="1">
+                <field name="employee_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="worked_hours" type="measure"/>
+                <field name="extra_hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_dayflow_attendance_graph" model="ir.ui.view">
+        <field name="name">dayflow.attendance.graph</field>
+        <field name="model">dayflow.attendance</field>
+        <field name="arch" type="xml">
+            <graph string="Attendance Trends" type="bar" sample="1">
+                <field name="date" interval="day"/>
+                <field name="worked_hours" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         8. ACTIONS
+         ═══════════════════════════════════════════════════════════════════ -->
+
+    <!-- Action: My Attendance (Employee Self-Service) -->
+    <record id="action_dayflow_attendance_my" model="ir.actions.act_window">
+        <field name="name">My Attendance</field>
+        <field name="res_model">dayflow.attendance</field>
+        <field name="view_mode">tree,kanban,form,calendar</field>
+        <field name="domain">[('employee_id.user_id', '=', uid)]</field>
+        <field name="context">{'search_default_my_attendance': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_dayflow_attendance_tree_employee')}),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_dayflow_attendance_kanban')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_dayflow_attendance_form')}),
+            (0, 0, {'view_mode': 'calendar', 'view_id': ref('view_dayflow_attendance_calendar')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No attendance records yet!
+            </p>
+            <p>
+                Use the Check In button to record your daily work hours and track your schedule.
+            </p>
+        </field>
+    </record>
+
+    <!-- Action: Attendance Overview (Admin / HR) -->
+    <record id="action_dayflow_attendance_manage" model="ir.actions.act_window">
+        <field name="name">Attendance Overview</field>
+        <field name="res_model">dayflow.attendance</field>
+        <field name="view_mode">tree,kanban,form,calendar,pivot,graph</field>
+        <field name="context">{'search_default_this_week': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_dayflow_attendance_tree_admin')}),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_dayflow_attendance_kanban')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_dayflow_attendance_form')}),
+            (0, 0, {'view_mode': 'calendar', 'view_id': ref('view_dayflow_attendance_calendar')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_dayflow_attendance_pivot')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_dayflow_attendance_graph')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No team attendances recorded.
+            </p>
+            <p>
+                View, filter, and monitor daily and weekly employee check-ins and overtime hours.
+            </p>
+        </field>
+    </record>
+
+    <!-- Action: Daily Attendance View -->
+    <record id="action_dayflow_attendance_daily" model="ir.actions.act_window">
+        <field name="name">Daily Attendance</field>
+        <field name="res_model">dayflow.attendance</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="context">{'search_default_today': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_dayflow_attendance_tree_admin')}),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_dayflow_attendance_kanban')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('view_dayflow_attendance_form')})]"/>
+    </record>
+
+    <!-- Action: Weekly Attendance View -->
+    <record id="action_dayflow_attendance_weekly" model="ir.actions.act_window">
+        <field name="name">Weekly Attendance</field>
+        <field name="res_model">dayflow.attendance</field>
+        <field name="view_mode">tree,pivot,calendar</field>
+        <field name="context">{'search_default_this_week': 1, 'search_default_group_employee': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'tree', 'view_id': ref('view_dayflow_attendance_tree_admin')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_dayflow_attendance_pivot')}),
+            (0, 0, {'view_mode': 'calendar', 'view_id': ref('view_dayflow_attendance_calendar')})]"/>
+    </record>
+
+    <!-- Server Action: Quick Check-In -->
+    <record id="action_server_dayflow_check_in" model="ir.actions.server">
+        <field name="name">Check In</field>
+        <field name="model_id" ref="model_dayflow_attendance"/>
+        <field name="state">code</field>
+        <field name="code">
+action = model.action_check_in()
+        </field>
+    </record>
+
+    <!-- Server Action: Quick Check-Out -->
+    <record id="action_server_dayflow_check_out" model="ir.actions.server">
+        <field name="name">Check Out</field>
+        <field name="model_id" ref="model_dayflow_attendance"/>
+        <field name="state">code</field>
+        <field name="code">
+action = model.action_check_out()
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         9. MENU HOOKS
+         Connects to dayflow_core menus
+         ═══════════════════════════════════════════════════════════════════ -->
+
+    <!-- Update My Attendance Menu Action -->
+    <record id="dayflow_core.menu_dayflow_attendance_my" model="ir.ui.menu">
+        <field name="action" ref="action_dayflow_attendance_my"/>
+    </record>
+
+    <!-- Update Attendance Overview Menu Action -->
+    <record id="dayflow_core.menu_dayflow_attendance_manage" model="ir.ui.menu">
+        <field name="action" ref="action_dayflow_attendance_manage"/>
+    </record>
+
+    <!-- Submenu: Daily Attendance -->
+    <menuitem id="menu_dayflow_attendance_daily"
+              name="Daily Attendance"
+              parent="dayflow_core.menu_dayflow_attendance_root"
+              action="action_dayflow_attendance_daily"
+              groups="dayflow_core.group_dayflow_hr_officer"
+              sequence="30"/>
+
+    <!-- Submenu: Weekly Attendance -->
+    <menuitem id="menu_dayflow_attendance_weekly"
+              name="Weekly Attendance"
+              parent="dayflow_core.menu_dayflow_attendance_root"
+              action="action_dayflow_attendance_weekly"
+              groups="dayflow_core.group_dayflow_hr_officer"
+              sequence="40"/>
+
+</odoo>
