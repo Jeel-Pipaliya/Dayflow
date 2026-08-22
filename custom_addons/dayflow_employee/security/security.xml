@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+
+        <!-- ═══════════════════════════════════════════════════════════════════
+             SECURITY GROUPS
+             ═══════════════════════════════════════════════════════════════════ -->
+
+        <record id="module_category_dayflow" model="ir.module.category">
+            <field name="name">Dayflow HRMS</field>
+            <field name="description">Dayflow Human Resource Management System</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <!-- Employee (self-service) group -->
+        <record id="group_dayflow_employee" model="res.groups">
+            <field name="name">Employee</field>
+            <field name="category_id" ref="module_category_dayflow"/>
+            <field name="comment">
+                Employees can view and partially edit their own profile.
+                They cannot view other employees' salary or private information.
+            </field>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <!-- HR Officer group -->
+        <record id="group_dayflow_hr_officer" model="res.groups">
+            <field name="name">HR Officer</field>
+            <field name="category_id" ref="module_category_dayflow"/>
+            <field name="comment">
+                HR Officers can view all employee profiles and salary information
+                but cannot modify salary structures.
+            </field>
+            <field name="implied_ids" eval="[(4, ref('group_dayflow_employee'))]"/>
+        </record>
+
+        <!-- HR Manager / Admin group -->
+        <record id="group_dayflow_hr_manager" model="res.groups">
+            <field name="name">HR Manager</field>
+            <field name="category_id" ref="module_category_dayflow"/>
+            <field name="comment">
+                HR Managers have full control over all employee data,
+                salary structures, and payroll information.
+            </field>
+            <field name="implied_ids" eval="[(4, ref('group_dayflow_hr_officer'))]"/>
+            <field name="users" eval="[(4, ref('base.user_admin'))]"/>
+        </record>
+
+        <!-- ═══════════════════════════════════════════════════════════════════
+             RECORD RULES
+             ═══════════════════════════════════════════════════════════════════ -->
+
+        <!-- hr.employee: Employee can only read their own record -->
+        <record id="rule_employee_read_own" model="ir.rule">
+            <field name="name">Dayflow: Employee reads own hr.employee record</field>
+            <field name="model_id" ref="hr.model_hr_employee"/>
+            <field name="domain_force">[('user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_dayflow_employee'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- hr.employee: HR Officer can read all employee records -->
+        <record id="rule_hr_officer_read_all_employees" model="ir.rule">
+            <field name="name">Dayflow: HR Officer reads all hr.employee records</field>
+            <field name="model_id" ref="hr.model_hr_employee"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_dayflow_hr_officer'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- hr.employee: HR Manager full CRUD -->
+        <record id="rule_hr_manager_full_employee" model="ir.rule">
+            <field name="name">Dayflow: HR Manager full access on hr.employee</field>
+            <field name="model_id" ref="hr.model_hr_employee"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_dayflow_hr_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- dayflow.salary.structure: Employee reads own salary only -->
+        <record id="rule_employee_read_own_salary" model="ir.rule">
+            <field name="name">Dayflow: Employee reads own salary structure</field>
+            <field name="model_id" ref="dayflow_employee.model_dayflow_salary_structure"/>
+            <field name="domain_force">[('employee_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_dayflow_employee'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- dayflow.salary.structure: HR Officer reads all salary -->
+        <record id="rule_hr_officer_read_all_salary" model="ir.rule">
+            <field name="name">Dayflow: HR Officer reads all salary structures</field>
+            <field name="model_id" ref="dayflow_employee.model_dayflow_salary_structure"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_dayflow_hr_officer'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- dayflow.salary.structure: HR Manager full CRUD -->
+        <record id="rule_hr_manager_full_salary" model="ir.rule">
+            <field name="name">Dayflow: HR Manager full access on salary structure</field>
+            <field name="model_id" ref="dayflow_employee.model_dayflow_salary_structure"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_dayflow_hr_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+        <!-- dayflow.salary.component: Employee reads own components -->
+        <record id="rule_employee_read_own_components" model="ir.rule">
+            <field name="name">Dayflow: Employee reads own salary components</field>
+            <field name="model_id" ref="dayflow_employee.model_dayflow_salary_component"/>
+            <field name="domain_force">[('structure_id.employee_id.user_id', '=', user.id)]</field>
+            <field name="groups" eval="[(4, ref('group_dayflow_employee'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <!-- dayflow.salary.component: HR Manager full CRUD -->
+        <record id="rule_hr_manager_full_components" model="ir.rule">
+            <field name="name">Dayflow: HR Manager full access on salary components</field>
+            <field name="model_id" ref="dayflow_employee.model_dayflow_salary_component"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('group_dayflow_hr_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

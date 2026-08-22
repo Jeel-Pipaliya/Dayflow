@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <!-- ═══════════════════════════════════════════════════════════════════
+             EMPLOYEE CODE SEQUENCE
+             ═══════════════════════════════════════════════════════════════════ -->
+        <record id="seq_dayflow_employee_code" model="ir.sequence">
+            <field name="name">Dayflow Employee Code</field>
+            <field name="code">dayflow.employee.code</field>
+            <field name="prefix">EMP/</field>
+            <field name="padding">4</field>
+            <field name="number_next">1</field>
+            <field name="number_increment">1</field>
+            <field name="implementation">no_gap</field>
+        </record>
+
+        <!-- ═══════════════════════════════════════════════════════════════════
+             SALARY COMPONENT TEMPLATES
+             Standard components that HR can apply to any salary structure.
+             ═══════════════════════════════════════════════════════════════════ -->
+
+        <!-- Basic Salary: 50% of Wage -->
+        <record id="template_basic_salary" model="dayflow.salary.component.template">
+            <field name="name">Basic Salary</field>
+            <field name="code">BASIC</field>
+            <field name="sequence">10</field>
+            <field name="component_type">earning</field>
+            <field name="calculation_type">percentage</field>
+            <field name="default_rate">50.0</field>
+            <field name="is_basic">True</field>
+            <field name="description">
+                Core basic salary component. Default = 50% of gross wage.
+                Used as the base for PF and HRA calculations.
+            </field>
+        </record>
+
+        <!-- House Rent Allowance: 50% of Basic -->
+        <record id="template_hra" model="dayflow.salary.component.template">
+            <field name="name">House Rent Allowance</field>
+            <field name="code">HRA</field>
+            <field name="sequence">20</field>
+            <field name="component_type">earning</field>
+            <field name="calculation_type">percentage</field>
+            <field name="default_rate">25.0</field>
+            <field name="description">
+                House Rent Allowance. Default = 25% of gross wage (approx 50% of Basic).
+            </field>
+        </record>
+
+        <!-- Standard Allowance: Fixed -->
+        <record id="template_standard_allowance" model="dayflow.salary.component.template">
+            <field name="name">Standard Allowance</field>
+            <field name="code">STDALL</field>
+            <field name="sequence">30</field>
+            <field name="component_type">earning</field>
+            <field name="calculation_type">fixed</field>
+            <field name="default_rate">1500.0</field>
+            <field name="description">
+                Standard monthly allowance. Fixed amount per month.
+            </field>
+        </record>
+
+        <!-- Performance Bonus: 10% of Wage -->
+        <record id="template_performance_bonus" model="dayflow.salary.component.template">
+            <field name="name">Performance Bonus</field>
+            <field name="code">PERFBONUS</field>
+            <field name="sequence">40</field>
+            <field name="component_type">earning</field>
+            <field name="calculation_type">percentage</field>
+            <field name="default_rate">10.0</field>
+            <field name="description">
+                Performance-linked variable bonus. Default = 10% of gross wage.
+            </field>
+        </record>
+
+        <!-- Leave Travel Allowance: 8.33% of Wage (1 month per year) -->
+        <record id="template_lta" model="dayflow.salary.component.template">
+            <field name="name">Leave Travel Allowance</field>
+            <field name="code">LTA</field>
+            <field name="sequence">50</field>
+            <field name="component_type">earning</field>
+            <field name="calculation_type">percentage</field>
+            <field name="default_rate">8.33</field>
+            <field name="description">
+                Leave Travel Allowance. Typically 1 month's basic per year,
+                shown here as ~8.33% per month of gross wage.
+            </field>
+        </record>
+
+        <!-- Fixed Allowance: Balancing component -->
+        <record id="template_fixed_allowance" model="dayflow.salary.component.template">
+            <field name="name">Fixed Allowance</field>
+            <field name="code">FIXEDALL</field>
+            <field name="sequence">60</field>
+            <field name="component_type">earning</field>
+            <field name="calculation_type">fixed</field>
+            <field name="default_rate">2000.0</field>
+            <field name="description">
+                Fixed monthly allowance. Used as a balancing component
+                to bring total earnings to the defined wage.
+            </field>
+        </record>
+
+    </data>
+</odoo>
