@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         EMPLOYEE PROFILE FORM VIEW
+         Tabs: Resume | Private Info | Salary Info | Security
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <record id="view_dayflow_employee_form" model="ir.ui.view">
+        <field name="name">dayflow.employee.form</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+
+            <!-- ── Profile picture area: add Employee Code beneath name ─── -->
+            <xpath expr="//field[@name='name']" position="after">
+                <field
+                    name="dayflow_employee_code"
+                    class="text-muted"
+                    readonly="1"
+                    placeholder="Auto-generated"
+                />
+            </xpath>
+
+            <!-- ── Tab: Work Information — add Date of Joining ────────── -->
+            <xpath expr="//page[@name='work_information']//field[@name='mobile_phone']" position="after">
+                <field name="date_of_joining"/>
+            </xpath>
+
+            <!-- ── Tab: Private Information (extend with Dayflow fields) ── -->
+            <xpath expr="//page[@name='private_information']" position="inside">
+                <separator string="Personal Details"/>
+                <group>
+                    <group string="Identity">
+                        <field name="personal_email" widget="email"/>
+                        <field name="nationality_id" widget="res_country"/>
+                        <!-- gender and marital are already on the native private_information tab -->
+                    </group>
+                    <group string="Date Information">
+                        <field name="birthday" string="Date of Birth"/>
+                        <field name="date_of_joining"/>
+                    </group>
+                </group>
+
+                <separator string="Bank Details"/>
+                <group>
+                    <group>
+                        <field name="bank_account_number"/>
+                        <field name="bank_name"/>
+                        <field name="bank_ifsc_code" string="IFSC Code"/>
+                    </group>
+                    <group>
+                        <field name="pan_number" string="PAN"/>
+                        <field name="uan_number" string="UAN"/>
+                        <field name="dayflow_employee_code" string="Employee Code" readonly="1"/>
+                    </group>
+                </group>
+            </xpath>
+
+            <!-- ── New Tab: Salary Info (HR Manager only for edit) ─────── -->
+            <xpath expr="//page[@name='hr_settings']" position="before">
+                <page name="dayflow_salary_info" string="Salary Info"
+                      groups="dayflow_employee.group_dayflow_employee">
+                    <group string="Salary Overview">
+                        <group>
+                            <field name="monthly_wage" widget="monetary"/>
+                            <field name="yearly_wage" widget="monetary"/>
+                        </group>
+                        <group>
+                            <field name="salary_structure_id"
+                                   attrs="{'readonly': [('salary_structure_id', '!=', False)]}"
+                                   groups="dayflow_employee.group_dayflow_hr_manager"/>
+                        </group>
+                    </group>
+                    <group string="Working Schedule">
+                        <field name="salary_structure_id.working_days"
+                               string="Working Days / Month"
+                               readonly="1"/>
+                        <field name="salary_structure_id.working_hours"
+                               string="Working Hours / Day"
+                               readonly="1"/>
+                    </group>
+                    <group string="Deductions">
+                        <field name="salary_structure_id.pf_rate"
+                               string="PF Rate (%)"
+                               readonly="1"/>
+                        <field name="salary_structure_id.professional_tax"
+                               string="Professional Tax"
+                               widget="monetary"
+                               readonly="1"/>
+                        <field name="salary_structure_id.pf_contribution"
+                               string="PF Contribution"
+                               widget="monetary"
+                               readonly="1"/>
+                        <field name="salary_structure_id.net_salary"
+                               string="Net Take-Home"
+                               widget="monetary"
+                               readonly="1"/>
+                    </group>
+                    <!-- Component lines (read-only for employees) -->
+                    <field name="salary_structure_id.component_ids"
+                           widget="one2many_list"
+                           readonly="1"
+                           nolabel="1">
+                        <list>
+                            <field name="sequence" optional="hide"/>
+                            <field name="name" string="Component"/>
+                            <field name="code"/>
+                            <field name="component_type" string="Type"/>
+                            <field name="calculation_type" string="Calculation"/>
+                            <field name="rate" string="Rate / %"/>
+                            <field name="amount" widget="monetary" string="Amount"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         MY PROFILE VIEW (read-only for employee self-service)
+         Employees see a simplified profile with only their permitted fields editable.
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <record id="view_dayflow_my_profile_form" model="ir.ui.view">
+        <field name="name">dayflow.my.profile.form</field>
+        <field name="model">hr.employee</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form string="My Profile">
+                <sheet>
+                    <!-- Profile header -->
+                    <field name="image_1920" widget="image"
+                           class="oe_avatar"
+                           options="{'preview_image': 'image_128'}"
+                    />
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                        <h2>
+                            <field name="job_id" readonly="1"/>
+                        </h2>
+                        <div class="o_row">
+                            <field name="dayflow_employee_code" readonly="1" class="text-muted"/>
+                        </div>
+                    </div>
+
+                    <notebook>
+                        <!-- ── Personal Info Tab ────────────────────────── -->
+                        <page name="personal_info" string="Personal Info">
+                            <group>
+                                <group string="Contact">
+                                    <!-- Employee can edit address and phone -->
+                                    <field name="private_street" string="Street"/>
+                                    <field name="private_street2" string="Street 2"/>
+                                    <field name="private_city" string="City"/>
+                                    <field name="private_state_id" string="State"/>
+                                    <field name="private_zip" string="Zip"/>
+                                    <field name="private_country_id" string="Country"/>
+                                    <field name="mobile_phone" string="Mobile"/>
+                                    <field name="personal_email" widget="email"/>
+                                </group>
+                                <group string="Identity (Read-only)">
+                                    <field name="birthday" string="Date of Birth" readonly="1"/>
+                                    <field name="nationality_id" readonly="1"/>
+                                    <field name="gender" readonly="1"/>
+                                    <field name="marital" readonly="1"/>
+                                    <field name="date_of_joining" readonly="1"/>
+                                </group>
+                            </group>
+
+                            <separator string="Bank Details (Read-only)"/>
+                            <group>
+                                <group>
+                                    <field name="bank_account_number" readonly="1"/>
+                                    <field name="bank_name" readonly="1"/>
+                                    <field name="bank_ifsc_code" string="IFSC Code" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="pan_number" string="PAN" readonly="1"/>
+                                    <field name="uan_number" string="UAN" readonly="1"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <!-- ── Salary Info Tab (read-only) ──────────────── -->
+                        <page name="salary_info" string="Salary Info"
+                              groups="dayflow_employee.group_dayflow_employee">
+                            <group string="Salary Overview">
+                                <group>
+                                    <field name="monthly_wage" widget="monetary" readonly="1"/>
+                                    <field name="yearly_wage" widget="monetary" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="salary_structure_id.working_days"
+                                           string="Working Days / Month" readonly="1"/>
+                                    <field name="salary_structure_id.working_hours"
+                                           string="Working Hours / Day" readonly="1"/>
+                                </group>
+                            </group>
+                            <group string="Deductions">
+                                <group>
+                                    <field name="salary_structure_id.pf_rate"
+                                           string="PF Rate (%)" readonly="1"/>
+                                    <field name="salary_structure_id.pf_contribution"
+                                           string="PF Contribution" widget="monetary" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="salary_structure_id.professional_tax"
+                                           string="Professional Tax" widget="monetary" readonly="1"/>
+                                    <field name="salary_structure_id.net_salary"
+                                           string="Net Take-Home" widget="monetary" readonly="1"/>
+                                </group>
+                            </group>
+                            <separator string="Salary Components"/>
+                            <field name="salary_structure_id.component_ids"
+                                   widget="one2many_list"
+                                   readonly="1"
+                                   nolabel="1">
+                                <list>
+                                    <field name="name" string="Component"/>
+                                    <field name="component_type" string="Type"/>
+                                    <field name="rate" string="Rate / %"/>
+                                    <field name="amount" widget="monetary" string="Amount"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <!-- ── Security / Account Tab ────────────────────── -->
+                        <page name="security" string="Security">
+                            <group>
+                                <field name="user_id" string="Linked User" readonly="1"/>
+                                <field name="work_email" string="Work Email" readonly="1"/>
+                            </group>
+                            <div class="alert alert-info" role="alert">
+                                <i class="fa fa-info-circle"/> To change your password,
+                                please use the <strong>Change Password</strong> option
+                                in your user preferences (top-right menu).
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+</odoo>

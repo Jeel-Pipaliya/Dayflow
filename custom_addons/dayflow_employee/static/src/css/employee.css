@@ -1,0 +1,75 @@
+/* ============================================================
+   Dayflow Employee Module — Backend CSS
+   ============================================================ */
+
+/* ── Employee Kanban Card ─────────────────────────────────── */
+.dayflow_employee_card {
+    border-radius: 12px;
+    transition: box-shadow 0.2s ease, transform 0.15s ease;
+    border: 1px solid #e8ecf0;
+    overflow: hidden;
+}
+
+.dayflow_employee_card:hover {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    transform: translateY(-2px);
+    border-color: #7c3aed;
+}
+
+.dayflow_employee_card .o_kanban_image {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+}
+
+.dayflow_employee_card .o_kanban_image img,
+.dayflow_employee_card .o_kanban_avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #ede9fe;
+}
+
+.dayflow_employee_card .o_kanban_record_title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e1b4b;
+}
+
+.dayflow_employee_card .o_kanban_record_subtitle {
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+
+.dayflow_employee_card .o_kanban_record_body div {
+    font-size: 0.8rem;
+    margin-top: 2px;
+}
+
+.dayflow_employee_card .fa {
+    color: #7c3aed;
+}
+
+/* ── Salary Summary Panel ────────────────────────────────── */
+.o_hr_salary_summary {
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+    border: 1px solid #ddd6fe;
+}
+
+.o_hr_salary_summary .fw-bold {
+    color: #5b21b6;
+}
+
+.o_hr_salary_summary .text-success {
+    color: #059669 !important;
+}
+
+/* ── Profile form avatar ─────────────────────────────────── */
+.o_form_view .oe_avatar {
+    border-radius: 12px !important;
+    border: 3px solid #ede9fe;
+}

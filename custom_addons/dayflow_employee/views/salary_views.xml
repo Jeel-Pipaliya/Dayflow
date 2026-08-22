@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SALARY STRUCTURE FORM VIEW
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <record id="view_dayflow_salary_structure_form" model="ir.ui.view">
+        <field name="name">dayflow.salary.structure.form</field>
+        <field name="model">dayflow.salary.structure</field>
+        <field name="arch" type="xml">
+            <form string="Salary Structure">
+                <header>
+                    <button
+                        name="action_confirm"
+                        string="Confirm"
+                        type="object"
+                        class="oe_highlight"
+                        attrs="{'invisible': [('state', '!=', 'draft')]}"
+                        groups="dayflow_employee.group_dayflow_hr_manager"
+                    />
+                    <button
+                        name="action_reset_draft"
+                        string="Reset to Draft"
+                        type="object"
+                        attrs="{'invisible': [('state', '!=', 'confirmed')]}"
+                        groups="dayflow_employee.group_dayflow_hr_manager"
+                    />
+                    <button
+                        name="action_compute_components"
+                        string="Recompute Components"
+                        type="object"
+                        help="Recalculate all percentage-based component amounts"
+                        groups="dayflow_employee.group_dayflow_hr_manager"
+                    />
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+
+                <sheet>
+                    <div class="oe_button_box" name="button_box"/>
+                    <div class="oe_title">
+                        <label for="name" string="Structure Name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Standard Salary Structure"/>
+                        </h1>
+                    </div>
+
+                    <!-- ── Header Info ─────────────────────────────────── -->
+                    <group>
+                        <group string="Employee">
+                            <field name="employee_id"/>
+                            <field name="currency_id" groups="base.group_multi_currency"/>
+                        </group>
+                        <group string="Wage">
+                            <field name="wage" widget="monetary"/>
+                            <field name="yearly_wage" widget="monetary" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group string="Working Schedule">
+                            <field name="working_days"/>
+                            <field name="working_hours" widget="float_time"/>
+                        </group>
+                        <group string="Statutory Deductions">
+                            <field name="pf_rate" string="PF Rate (%)"
+                                   groups="dayflow_employee.group_dayflow_hr_manager"/>
+                            <field name="professional_tax" widget="monetary"
+                                   groups="dayflow_employee.group_dayflow_hr_manager"/>
+                        </group>
+                    </group>
+
+                    <!-- ── Salary Components ───────────────────────────── -->
+                    <notebook>
+                        <page name="components" string="Salary Components">
+                            <field
+                                name="component_ids"
+                                attrs="{'readonly': [('state', '=', 'confirmed')]}"
+                                context="{'default_structure_id': active_id}"
+                            >
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name" string="Component" required="1"/>
+                                    <field name="code" required="1"/>
+                                    <field name="component_type" string="Type"/>
+                                    <field name="calculation_type" string="Calculation"/>
+                                    <field name="rate" string="Rate / %"/>
+                                    <field
+                                        name="base_component_id"
+                                        string="Base Component"
+                                        attrs="{'invisible': [('calculation_type', '!=', 'percentage_of_component')],
+                                                'required': [('calculation_type', '=', 'percentage_of_component')]}"
+                                    />
+                                    <field name="is_basic" string="Is Basic"/>
+                                    <field name="amount" widget="monetary" string="Amount" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+
+                        <page name="summary" string="Summary">
+                            <group>
+                                <group string="Earnings">
+                                    <field name="wage" widget="monetary" string="Gross Wage"/>
+                                    <field name="total_earnings" widget="monetary" readonly="1"/>
+                                </group>
+                                <group string="Deductions">
+                                    <field name="pf_contribution" widget="monetary" readonly="1"/>
+                                    <field name="professional_tax" widget="monetary" readonly="1"/>
+                                </group>
+                            </group>
+                            <div class="o_hr_salary_summary">
+                                <div class="row mt-3">
+                                    <div class="col-4 text-center">
+                                        <div class="fw-bold fs-5">
+                                            <field name="monthly_wage" widget="monetary" readonly="1"/>
+                                        </div>
+                                        <div class="text-muted small">Monthly Wage</div>
+                                    </div>
+                                    <div class="col-4 text-center">
+                                        <div class="fw-bold fs-5">
+                                            <field name="yearly_wage" widget="monetary" readonly="1"/>
+                                        </div>
+                                        <div class="text-muted small">Annual CTC</div>
+                                    </div>
+                                    <div class="col-4 text-center">
+                                        <div class="fw-bold fs-5 text-success">
+                                            <field name="net_salary" widget="monetary" readonly="1"/>
+                                        </div>
+                                        <div class="text-muted small">Net Take-Home</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SALARY STRUCTURE LIST VIEW
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <record id="view_dayflow_salary_structure_list" model="ir.ui.view">
+        <field name="name">dayflow.salary.structure.list</field>
+        <field name="model">dayflow.salary.structure</field>
+        <field name="arch" type="xml">
+            <list string="Salary Structures" default_order="employee_id">
+                <field name="employee_id"/>
+                <field name="name"/>
+                <field name="wage" widget="monetary"/>
+                <field name="yearly_wage" widget="monetary"/>
+                <field name="working_days"/>
+                <field name="pf_rate" string="PF (%)"/>
+                <field name="professional_tax" widget="monetary"/>
+                <field name="net_salary" widget="monetary"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'confirmed'"
+                       decoration-warning="state == 'draft'"
+                />
+            </list>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SALARY STRUCTURE SEARCH VIEW
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <record id="view_dayflow_salary_structure_search" model="ir.ui.view">
+        <field name="name">dayflow.salary.structure.search</field>
+        <field name="model">dayflow.salary.structure</field>
+        <field name="arch" type="xml">
+            <search string="Search Salary Structures">
+                <field name="employee_id"/>
+                <field name="name"/>
+                <separator/>
+                <filter
+                    string="Draft"
+                    name="draft"
+                    domain="[('state', '=', 'draft')]"
+                />
+                <filter
+                    string="Confirmed"
+                    name="confirmed"
+                    domain="[('state', '=', 'confirmed')]"
+                />
+                <separator/>
+                <group expand="0" string="Group By">
+                    <filter
+                        string="Employee"
+                        name="group_by_employee"
+                        context="{'group_by': 'employee_id'}"
+                    />
+                    <filter
+                        string="Status"
+                        name="group_by_state"
+                        context="{'group_by': 'state'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SALARY COMPONENT TEMPLATE FORM & LIST VIEWS
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <record id="view_dayflow_salary_component_template_form" model="ir.ui.view">
+        <field name="name">dayflow.salary.component.template.form</field>
+        <field name="model">dayflow.salary.component.template</field>
+        <field name="arch" type="xml">
+            <form string="Salary Component Template">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" string="Component Name"/>
+                            <field name="code"/>
+                            <field name="sequence"/>
+                            <field name="component_type"/>
+                            <field name="calculation_type"/>
+                        </group>
+                        <group>
+                            <field name="default_rate" string="Default Rate / %"/>
+                            <field name="is_basic"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Description of this salary component..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_dayflow_salary_component_template_list" model="ir.ui.view">
+        <field name="name">dayflow.salary.component.template.list</field>
+        <field name="model">dayflow.salary.component.template</field>
+        <field name="arch" type="xml">
+            <list string="Salary Component Templates" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="component_type"/>
+                <field name="calculation_type"/>
+                <field name="default_rate" string="Default Rate / %"/>
+                <field name="is_basic" string="Is Basic"/>
+                <field name="active" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ═══════════════════════════════════════════════════════════════════════
+         SALARY STRUCTURES ACTION & MENU
+         ═══════════════════════════════════════════════════════════════════════ -->
+    <record id="action_dayflow_salary_structures" model="ir.actions.act_window">
+        <field name="name">Salary Structures</field>
+        <field name="res_model">dayflow.salary.structure</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_dayflow_salary_structure_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No salary structures defined yet!
+            </p>
+            <p>Create a salary structure and assign it to an employee to get started.</p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_dayflow_salary_structures"
+        name="Salary Structures"
+        parent="dayflow_employee.menu_dayflow_config"
+        sequence="20"
+        action="action_dayflow_salary_structures"
+        groups="dayflow_employee.group_dayflow_hr_manager"
+    />
+
+</odoo>
