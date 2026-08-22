@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Dayflow HRMS Dashboard Client Action (OWL Component) -->
+    <record id="action_dayflow_dashboard" model="ir.actions.client">
+        <field name="name">Dayflow Dashboard</field>
+        <field name="tag">dayflow_dashboard_tag</field>
+        <field name="target">main</field>
+    </record>
+
+    <!-- Fallback Standard Action for Dayflow Dashboard Model -->
+    <record id="action_dayflow_dashboard_model" model="ir.actions.act_window">
+        <field name="name">Dayflow Overview</field>
+        <field name="res_model">dayflow.dashboard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- Native Form View Fallback for Dayflow Dashboard -->
+    <record id="view_dayflow_dashboard_form" model="ir.ui.view">
+        <field name="name">dayflow.dashboard.form</field>
+        <field name="model">dayflow.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="Dayflow HRMS Dashboard" create="false" edit="false" delete="false">
+                <sheet>
+                    <div class="dayflow_dashboard_native_wrapper p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+                            <div>
+                                <h2 class="text-primary fw-bold mb-1">Dayflow HRMS Dashboard</h2>
+                                <p class="text-muted mb-0">Human Resource Management System Overview</p>
+                            </div>
+                            <div>
+                                <button name="action_check_in_out" type="object" string="Toggle Attendance (Check In/Out)" class="btn btn-primary shadow-sm"/>
+                            </div>
+                        </div>
+
+                        <!-- Role Aware Stat Widgets -->
+                        <div class="row g-3 mb-4" invisible="not is_manager">
+                            <div class="col-md-3">
+                                <div class="card border-0 shadow-sm rounded-3 p-3 bg-light">
+                                    <div class="text-muted small text-uppercase fw-semibold">Total Employees</div>
+                                    <div class="h2 fw-bold text-dark my-2"><field name="total_employees" readonly="1"/></div>
+                                    <div class="small text-success"><i class="fa fa-arrow-up"/> Active WorkForce</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card border-0 shadow-sm rounded-3 p-3 bg-light">
+                                    <div class="text-muted small text-uppercase fw-semibold">Present Today</div>
+                                    <div class="h2 fw-bold text-success my-2"><field name="present_today" readonly="1"/></div>
+                                    <div class="small text-muted">Clocked In</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card border-0 shadow-sm rounded-3 p-3 bg-light">
+                                    <div class="text-muted small text-uppercase fw-semibold">On Leave Today</div>
+                                    <div class="h2 fw-bold text-warning my-2"><field name="on_leave_today" readonly="1"/></div>
+                                    <div class="small text-muted">Approved Leaves</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card border-0 shadow-sm rounded-3 p-3 bg-light">
+                                    <div class="text-muted small text-uppercase fw-semibold">Pending Approvals</div>
+                                    <div class="h2 fw-bold text-danger my-2"><field name="pending_approvals" readonly="1"/></div>
+                                    <div class="small text-danger">Requires Action</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Employee Self-Service Overview -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <div class="card border-0 shadow-sm rounded-3 p-3 h-100">
+                                    <h5 class="fw-bold mb-3"><i class="fa fa-user-circle text-primary me-2"/>My Profile &amp; Status</h5>
+                                    <p class="mb-1 text-muted">Status: <span class="badge bg-primary"><field name="my_attendance_status" readonly="1"/></span></p>
+                                    <p class="mb-0 text-muted">Weekly Logged: <strong><field name="my_weekly_hours" readonly="1"/> hrs</strong></p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card border-0 shadow-sm rounded-3 p-3 h-100">
+                                    <h5 class="fw-bold mb-3"><i class="fa fa-calendar-check-o text-success me-2"/>My Leave Balances</h5>
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="text-muted">Annual Leave:</span>
+                                        <strong><field name="my_annual_leave" readonly="1"/> Days</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <span class="text-muted">Sick Leave:</span>
+                                        <strong><field name="my_sick_leave" readonly="1"/> Days</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card border-0 shadow-sm rounded-3 p-3 h-100">
+                                    <h5 class="fw-bold mb-3"><i class="fa fa-bolt text-warning me-2"/>Quick Shortcuts</h5>
+                                    <div class="d-grid gap-2">
+                                        <button name="action_view_employees" type="object" string="View Team Directory" class="btn btn-outline-primary btn-sm" invisible="not is_manager"/>
+                                        <button name="action_view_leaves" type="object" string="Leave Approvals" class="btn btn-outline-secondary btn-sm" invisible="not is_manager"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

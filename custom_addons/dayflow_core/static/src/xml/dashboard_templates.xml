@@ -1,0 +1,311 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="dayflow_core.DayflowDashboardTemplate" owl="1">
+        <div class="dayflow_dashboard_container">
+            <t t-if="state.loading">
+                <div class="d-flex justify-content-center align-items-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading Dayflow Dashboard...</span>
+                    </div>
+                </div>
+            </t>
+
+            <t t-else="">
+                <!-- Welcome Banner -->
+                <div class="df-welcome-banner d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="df-avatar-wrapper">
+                            <img t-att-src="state.dashboardData.avatar_url" class="df-avatar-img" alt="User Avatar"/>
+                        </div>
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <h2 class="fw-bold mb-0 text-white">Hello, <t t-esc="state.dashboardData.user_name"/>!</h2>
+                                <span class="df-role-badge">
+                                    <i class="fa fa-shield"/> <t t-esc="state.dashboardData.role.toUpperCase()"/>
+                                </span>
+                            </div>
+                            <p class="mb-0 text-white-50 small">
+                                <t t-esc="state.dashboardData.job_title"/> • <t t-esc="state.dashboardData.department"/> • <t t-esc="state.dashboardData.company_name"/>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-light btn-sm fw-bold shadow-sm" t-on-click="openMyProfile">
+                            <i class="fa fa-user me-1 text-primary"/> My Profile
+                        </button>
+                        <t t-if="state.dashboardData.view_type === 'employee'">
+                            <button t-if="state.dashboardData.attendance and state.dashboardData.attendance.state === 'checked_out'" 
+                                    class="df-btn-clock-in btn-sm" t-on-click="toggleAttendance">
+                                <i class="fa fa-sign-in me-1"/> Clock In
+                            </button>
+                            <button t-else="" class="df-btn-clock-out btn-sm" t-on-click="toggleAttendance">
+                                <i class="fa fa-sign-out me-1"/> Clock Out
+                            </button>
+                        </t>
+                    </div>
+                </div>
+
+                <!-- ADMIN & HR VIEW -->
+                <t t-if="state.dashboardData.view_type === 'admin_hr'">
+                    <!-- Metric Cards Grid -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="df-metric-card">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="df-metric-label">Total Employees</span>
+                                    <div class="df-metric-icon-box df-icon-indigo">
+                                        <i class="fa fa-users"/>
+                                    </div>
+                                </div>
+                                <div class="df-metric-value"><t t-esc="state.dashboardData.metrics.total_employees"/></div>
+                                <div class="small text-success mt-2"><i class="fa fa-check-circle me-1"/> Active Workforce</div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="df-metric-card">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="df-metric-label">Present Today</span>
+                                    <div class="df-metric-icon-box df-icon-emerald">
+                                        <i class="fa fa-clock-o"/>
+                                    </div>
+                                </div>
+                                <div class="df-metric-value"><t t-esc="state.dashboardData.metrics.present_today"/></div>
+                                <div class="small text-muted mt-2"><i class="fa fa-pie-chart me-1"/> <t t-esc="state.dashboardData.metrics.attendance_rate"/>% Attendance Rate</div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="df-metric-card">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="df-metric-label">On Leave Today</span>
+                                    <div class="df-metric-icon-box df-icon-amber">
+                                        <i class="fa fa-calendar"/>
+                                    </div>
+                                </div>
+                                <div class="df-metric-value"><t t-esc="state.dashboardData.metrics.on_leave_today"/></div>
+                                <div class="small text-muted mt-2"><i class="fa fa-info-circle me-1"/> Scheduled Absences</div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-sm-6 col-xl-3">
+                            <div class="df-metric-card">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="df-metric-label">Pending Approvals</span>
+                                    <div class="df-metric-icon-box df-icon-rose">
+                                        <i class="fa fa-bell"/>
+                                    </div>
+                                </div>
+                                <div class="df-metric-value text-danger"><t t-esc="state.dashboardData.metrics.pending_leave_approvals"/></div>
+                                <div class="small text-danger mt-2"><i class="fa fa-exclamation-triangle me-1"/> Requires Action</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Operational Panels -->
+                    <div class="row g-4">
+                        <!-- Quick Actions & Shortcuts -->
+                        <div class="col-12 col-lg-4">
+                            <div class="df-panel-card">
+                                <div class="df-panel-title">
+                                    <i class="fa fa-bolt text-warning"/> Quick Operations
+                                </div>
+                                <div class="d-flex flex-column gap-3">
+                                    <t t-foreach="state.dashboardData.quick_actions" t-as="action" t-key="action.id">
+                                        <div class="df-quick-action-item" t-on-click="() => this.handleQuickAction(action.id)">
+                                            <div class="df-metric-icon-box df-icon-indigo">
+                                                <i t-att-class="'fa ' + action.icon"/>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div class="fw-bold"><t t-esc="action.label"/></div>
+                                                <div class="text-muted small">Access management dashboard</div>
+                                            </div>
+                                            <i class="fa fa-chevron-right text-muted small"/>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pending Approvals -->
+                        <div class="col-12 col-lg-5">
+                            <div class="df-panel-card">
+                                <div class="df-panel-title d-flex justify-content-between align-items-center">
+                                    <span><i class="fa fa-calendar-check-o text-primary"/> Leave Approvals Queue</span>
+                                    <span class="badge bg-danger-subtle text-danger border border-danger small">Pending: <t t-esc="state.dashboardData.pending_approvals.length"/></span>
+                                </div>
+                                <div class="d-flex flex-column">
+                                    <t t-foreach="state.dashboardData.pending_approvals" t-as="item" t-key="item.id">
+                                        <div class="df-list-item">
+                                            <div>
+                                                <div class="fw-bold"><t t-esc="item.employee"/></div>
+                                                <div class="small text-muted"><t t-esc="item.type"/> • <t t-esc="item.dates"/> (<t t-esc="item.days"/>)</div>
+                                            </div>
+                                            <div class="d-flex gap-1">
+                                                <button class="btn btn-outline-success btn-sm" t-on-click="() => this.handleQuickAction('action_leaves')">
+                                                    <i class="fa fa-check"/>
+                                                </button>
+                                                <button class="btn btn-outline-danger btn-sm" t-on-click="() => this.handleQuickAction('action_leaves')">
+                                                    <i class="fa fa-times"/>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Activity Stream -->
+                        <div class="col-12 col-lg-3">
+                            <div class="df-panel-card">
+                                <div class="df-panel-title">
+                                    <i class="fa fa-rss text-info"/> Live Activity
+                                </div>
+                                <div class="d-flex flex-column">
+                                    <t t-foreach="state.dashboardData.recent_activities" t-as="activity" t-key="activity.time">
+                                        <div class="df-list-item flex-column align-items-start gap-1">
+                                            <div class="d-flex justify-content-between w-100">
+                                                <span class="badge bg-light text-dark border small"><t t-esc="activity.badge"/></span>
+                                                <span class="text-muted small"><t t-esc="activity.time"/></span>
+                                            </div>
+                                            <div class="small text-dark fw-medium"><t t-esc="activity.text"/></div>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <!-- EMPLOYEE SELF-SERVICE VIEW -->
+                <t t-else="">
+                    <div class="row g-4">
+                        <!-- Attendance Card -->
+                        <div class="col-12 col-md-4">
+                            <div class="df-panel-card">
+                                <div class="df-panel-title">
+                                    <i class="fa fa-clock-o text-primary"/> My Attendance
+                                </div>
+                                <div class="text-center my-3">
+                                    <div class="mb-2">
+                                        <span t-if="state.dashboardData.attendance.state === 'checked_in'" class="badge bg-success-subtle text-success border border-success px-3 py-2 fs-6">
+                                            <i class="fa fa-circle me-1"/> Currently Checked In
+                                        </span>
+                                        <span t-else="" class="badge bg-secondary-subtle text-secondary border border-secondary px-3 py-2 fs-6">
+                                            <i class="fa fa-circle-o me-1"/> Currently Checked Out
+                                        </span>
+                                    </div>
+                                    <div class="text-muted small">Last activity: <t t-esc="state.dashboardData.attendance.last_check_in"/></div>
+                                </div>
+                                <div class="border-top pt-3 mt-auto">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="small text-muted">Weekly Logged:</span>
+                                        <span class="small fw-bold"><t t-esc="state.dashboardData.attendance.weekly_hours"/> / <t t-esc="state.dashboardData.attendance.target_hours"/> hrs</span>
+                                    </div>
+                                    <div class="progress" style="height: 6px;">
+                                        <div class="progress-bar bg-primary" role="progressbar" t-att-style="'width: ' + ((state.dashboardData.attendance.weekly_hours / state.dashboardData.attendance.target_hours) * 100) + '%;'"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Leave Balance Card -->
+                        <div class="col-12 col-md-4">
+                            <div class="df-panel-card">
+                                <div class="df-panel-title d-flex justify-content-between align-items-center">
+                                    <span><i class="fa fa-calendar-check-o text-success"/> Leave Balances</span>
+                                    <button class="btn btn-outline-primary btn-sm" t-on-click="requestTimeOffModal">
+                                        <i class="fa fa-plus me-1"/> Apply
+                                    </button>
+                                </div>
+                                <div class="row g-2 my-auto">
+                                    <div class="col-4">
+                                        <div class="df-balance-pill">
+                                            <div class="df-balance-number"><t t-esc="state.dashboardData.leave_balances.annual"/></div>
+                                            <div class="df-balance-title">Annual</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="df-balance-pill">
+                                            <div class="df-balance-number text-success"><t t-esc="state.dashboardData.leave_balances.sick"/></div>
+                                            <div class="df-balance-title">Sick</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="df-balance-pill">
+                                            <div class="df-balance-number text-warning"><t t-esc="state.dashboardData.leave_balances.casual"/></div>
+                                            <div class="df-balance-title">Casual</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="border-top pt-3 mt-3 text-muted small">
+                                    <i class="fa fa-hourglass-half me-1"/> Pending leave requests: <strong class="text-dark"><t t-esc="state.dashboardData.leave_balances.pending_requests"/></strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Salary & Compensation Card -->
+                        <div class="col-12 col-md-4">
+                            <div class="df-panel-card">
+                                <div class="df-panel-title">
+                                    <i class="fa fa-dollar text-success"/> Salary Summary
+                                </div>
+                                <div class="my-auto">
+                                    <div class="text-muted small">Current Monthly Rate</div>
+                                    <div class="h3 fw-bold text-dark my-1"><t t-esc="state.dashboardData.salary_info.base_salary"/></div>
+                                    <div class="badge bg-success-subtle text-success border border-success small"><t t-esc="state.dashboardData.salary_info.status"/></div>
+                                </div>
+                                <div class="border-top pt-3 mt-3 d-flex justify-content-between small text-muted">
+                                    <span>Next Payment:</span>
+                                    <span class="fw-bold text-dark"><t t-esc="state.dashboardData.salary_info.next_pay_date"/></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Upcoming Holidays & Announcements -->
+                        <div class="col-12 col-md-6">
+                            <div class="df-panel-card">
+                                <div class="df-panel-title">
+                                    <i class="fa fa-gift text-danger"/> Upcoming Holidays
+                                </div>
+                                <div class="d-flex flex-column">
+                                    <t t-foreach="state.dashboardData.upcoming_holidays" t-as="holiday" t-key="holiday.name">
+                                        <div class="df-list-item">
+                                            <div>
+                                                <div class="fw-bold"><t t-esc="holiday.name"/></div>
+                                                <div class="small text-muted"><t t-esc="holiday.date"/></div>
+                                            </div>
+                                            <span class="badge bg-light text-dark border"><t t-esc="holiday.days"/></span>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-md-6">
+                            <div class="df-panel-card">
+                                <div class="df-panel-title">
+                                    <i class="fa fa-bullhorn text-primary"/> Company Announcements
+                                </div>
+                                <div class="d-flex flex-column">
+                                    <t t-foreach="state.dashboardData.announcements" t-as="news" t-key="news.title">
+                                        <div class="df-list-item flex-column align-items-start gap-1">
+                                            <div class="d-flex justify-content-between w-100">
+                                                <div class="fw-bold"><t t-esc="news.title"/></div>
+                                                <span class="small text-muted"><t t-esc="news.date"/></span>
+                                            </div>
+                                            <div class="small text-muted"><t t-esc="news.summary"/></div>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </div>
+    </t>
+
+</templates>

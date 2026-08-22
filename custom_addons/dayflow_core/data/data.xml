@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Default Dashboard Record -->
+        <record id="default_dayflow_dashboard" model="dayflow.dashboard">
+            <field name="name">Main Dayflow HRMS Dashboard</field>
+        </record>
+
+        <!-- Demo Partner: Dayflow Admin -->
+        <record id="partner_dayflow_admin" model="res.partner">
+            <field name="name">Alex Morgan (Admin)</field>
+            <field name="email">admin@dayflow.local</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <!-- Demo User: Dayflow Admin -->
+        <record id="user_dayflow_admin" model="res.users">
+            <field name="name">Alex Morgan (Dayflow Admin)</field>
+            <field name="login">admin_dayflow</field>
+            <field name="password">admin_password</field>
+            <field name="partner_id" ref="partner_dayflow_admin"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="company_ids" eval="[(4, ref('base.main_company'))]"/>
+            <field name="groups_id" eval="[(4, ref('dayflow_core.group_dayflow_admin')), (4, ref('base.group_system'))]"/>
+            <field name="dayflow_department">Executive Operations</field>
+            <field name="dayflow_job_title">Chief People &amp; Systems Officer</field>
+            <field name="dayflow_work_phone">+1 (555) 019-9001</field>
+        </record>
+
+        <!-- Demo Partner: Dayflow HR Officer -->
+        <record id="partner_dayflow_hr" model="res.partner">
+            <field name="name">Taylor Reed (HR Officer)</field>
+            <field name="email">hr@dayflow.local</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <!-- Demo User: Dayflow HR Officer -->
+        <record id="user_dayflow_hr" model="res.users">
+            <field name="name">Taylor Reed (Dayflow HR Officer)</field>
+            <field name="login">hr_dayflow</field>
+            <field name="password">hr_password</field>
+            <field name="partner_id" ref="partner_dayflow_hr"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="company_ids" eval="[(4, ref('base.main_company'))]"/>
+            <field name="groups_id" eval="[(4, ref('dayflow_core.group_dayflow_hr_officer'))]"/>
+            <field name="dayflow_department">Human Resources</field>
+            <field name="dayflow_job_title">Senior HR Business Partner</field>
+            <field name="dayflow_work_phone">+1 (555) 019-9002</field>
+        </record>
+
+        <!-- Demo Partner: Dayflow Employee -->
+        <record id="partner_dayflow_employee" model="res.partner">
+            <field name="name">Jordan Smith (Employee)</field>
+            <field name="email">employee@dayflow.local</field>
+            <field name="company_id" ref="base.main_company"/>
+        </record>
+
+        <!-- Demo User: Dayflow Employee -->
+        <record id="user_dayflow_employee" model="res.users">
+            <field name="name">Jordan Smith (Dayflow Employee)</field>
+            <field name="login">employee_dayflow</field>
+            <field name="password">employee_password</field>
+            <field name="partner_id" ref="partner_dayflow_employee"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="company_ids" eval="[(4, ref('base.main_company'))]"/>
+            <field name="groups_id" eval="[(4, ref('dayflow_core.group_dayflow_employee'))]"/>
+            <field name="dayflow_department">Engineering</field>
+            <field name="dayflow_job_title">Full Stack Engineer</field>
+            <field name="dayflow_work_phone">+1 (555) 019-9003</field>
+            <field name="dayflow_annual_leave_balance">18.0</field>
+            <field name="dayflow_sick_leave_balance">10.0</field>
+            <field name="dayflow_casual_leave_balance">7.0</field>
+            <field name="dayflow_monthly_salary">5200.0</field>
+            <field name="dayflow_weekly_hours">38.5</field>
+        </record>
+    </data>
+</odoo>

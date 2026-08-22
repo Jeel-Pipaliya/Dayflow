@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_dayflow_dashboard_employee,dayflow.dashboard.employee,model_dayflow_dashboard,group_dayflow_employee,1,1,1,0
+access_dayflow_dashboard_hr,dayflow.dashboard.hr,model_dayflow_dashboard,group_dayflow_hr_officer,1,1,1,1
+access_dayflow_dashboard_admin,dayflow.dashboard.admin,model_dayflow_dashboard,group_dayflow_admin,1,1,1,1

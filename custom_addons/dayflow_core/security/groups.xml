@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <!-- Module Category -->
+        <record id="module_category_dayflow_hrms" model="ir.module.category">
+            <field name="name">Dayflow HRMS</field>
+            <field name="description">User access level for Dayflow Human Resource Management System</field>
+            <field name="sequence">20</field>
+        </record>
+
+        <!-- Group: Dayflow Employee (Self-service access) -->
+        <record id="group_dayflow_employee" model="res.groups">
+            <field name="name">Dayflow Employee</field>
+            <field name="category_id" ref="module_category_dayflow_hrms"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+            <field name="comment">Standard Dayflow user. Can view own profile, own attendance, own time-off, and personal salary information.</field>
+        </record>
+
+        <!-- Group: Dayflow HR Officer (Managerial / HR operations) -->
+        <record id="group_dayflow_hr_officer" model="res.groups">
+            <field name="name">Dayflow HR Officer</field>
+            <field name="category_id" ref="module_category_dayflow_hrms"/>
+            <field name="implied_ids" eval="[(4, ref('group_dayflow_employee'))]"/>
+            <field name="comment">HR Management user. Can manage employees, view team attendance, approve time off, and access HR dashboards.</field>
+        </record>
+
+        <!-- Group: Dayflow Admin (Full System Access) -->
+        <record id="group_dayflow_admin" model="res.groups">
+            <field name="name">Dayflow Admin</field>
+            <field name="category_id" ref="module_category_dayflow_hrms"/>
+            <field name="implied_ids" eval="[(4, ref('group_dayflow_hr_officer')), (4, ref('base.group_system'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+            <field name="comment">System Administrator with full access to Dayflow HRMS settings, user roles, security, and all module configurations.</field>
+        </record>
+    </data>
+</odoo>
+
+

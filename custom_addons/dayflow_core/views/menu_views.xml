@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Top-Level Root Menu -->
+    <menuitem id="menu_dayflow_root"
+              name="Dayflow HRMS"
+              web_icon="dayflow_core,static/description/icon.png"
+              sequence="10"/>
+
+    <!-- 1. Dashboard Menu (Accessible to all Dayflow users) -->
+    <menuitem id="menu_dayflow_dashboard"
+              name="Dashboard"
+              parent="menu_dayflow_root"
+              action="action_dayflow_dashboard"
+              sequence="10"/>
+
+    <!-- 2. Employees Menu (Managerial / HR - Hook for Person 2) -->
+    <menuitem id="menu_dayflow_employees_root"
+              name="Employees"
+              parent="menu_dayflow_root"
+              action="action_dayflow_users"
+              groups="dayflow_core.group_dayflow_hr_officer"
+              sequence="20"/>
+
+    <!-- 3. Attendance Menu (Hook for Person 3) -->
+    <menuitem id="menu_dayflow_attendance_root"
+              name="Attendance"
+              parent="menu_dayflow_root"
+              sequence="30"/>
+
+    <menuitem id="menu_dayflow_attendance_my"
+              name="My Attendance"
+              parent="menu_dayflow_attendance_root"
+              action="action_dayflow_dashboard"
+              sequence="10"/>
+
+    <menuitem id="menu_dayflow_attendance_manage"
+              name="Attendance Overview"
+              parent="menu_dayflow_attendance_root"
+              action="action_dayflow_dashboard"
+              groups="dayflow_core.group_dayflow_hr_officer"
+              sequence="20"/>
+
+    <!-- 4. Time Off Menu (Hook for Person 4) -->
+    <menuitem id="menu_dayflow_timeoff_root"
+              name="Time Off"
+              parent="menu_dayflow_root"
+              sequence="40"/>
+
+    <menuitem id="menu_dayflow_timeoff_my"
+              name="My Time Off"
+              parent="menu_dayflow_timeoff_root"
+              action="action_dayflow_dashboard"
+              sequence="10"/>
+
+    <menuitem id="menu_dayflow_timeoff_approvals"
+              name="Leave Approvals"
+              parent="menu_dayflow_timeoff_root"
+              action="action_dayflow_dashboard"
+              groups="dayflow_core.group_dayflow_hr_officer"
+              sequence="20"/>
+
+    <!-- 5. Payroll Menu -->
+    <menuitem id="menu_dayflow_payroll_root"
+              name="Payroll"
+              parent="menu_dayflow_root"
+              sequence="50"/>
+
+    <menuitem id="menu_dayflow_payroll_my"
+              name="My Salary Info"
+              parent="menu_dayflow_payroll_root"
+              action="action_dayflow_dashboard"
+              sequence="10"/>
+
+    <menuitem id="menu_dayflow_payroll_manage"
+              name="Payroll Overview"
+              parent="menu_dayflow_payroll_root"
+              action="action_dayflow_dashboard"
+              groups="dayflow_core.group_dayflow_hr_officer"
+              sequence="20"/>
+
+    <!-- 6. Configuration / Admin Menu (Group: Dayflow Admin) -->
+    <menuitem id="menu_dayflow_config_root"
+              name="Configuration"
+              parent="menu_dayflow_root"
+              groups="dayflow_core.group_dayflow_admin"
+              sequence="90"/>
+
+    <menuitem id="menu_dayflow_config_users"
+              name="User Roles &amp; Access"
+              parent="menu_dayflow_config_root"
+              action="action_dayflow_users"
+              sequence="10"/>
+</odoo>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Extend User Form View with Dayflow HRMS Tab -->
+    <record id="view_users_form_dayflow_inherit" model="ir.ui.view">
+        <field name="name">res.users.form.dayflow.inherit</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Dayflow HRMS" name="dayflow_hrms">
+                    <group>
+                        <group string="Role &amp; Organization">
+                            <field name="dayflow_role" widget="radio" options="{'horizontal': true}"/>
+                            <field name="dayflow_employee_ref"/>
+                            <field name="dayflow_department"/>
+                            <field name="dayflow_job_title"/>
+                            <field name="dayflow_work_phone"/>
+                        </group>
+                        <group string="Live Attendance &amp; Hours">
+                            <field name="dayflow_attendance_state" widget="badge" 
+                                   decoration-success="dayflow_attendance_state == 'checked_in'" 
+                                   decoration-muted="dayflow_attendance_state == 'checked_out'"/>
+                            <field name="dayflow_last_check_in"/>
+                            <field name="dayflow_weekly_hours" widget="float_time"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Time Off Balances (Days)">
+                            <field name="dayflow_annual_leave_balance"/>
+                            <field name="dayflow_sick_leave_balance"/>
+                            <field name="dayflow_casual_leave_balance"/>
+                        </group>
+                        <group string="Payroll &amp; Compensation" groups="dayflow_core.group_dayflow_hr_officer">
+                            <field name="dayflow_monthly_salary" widget="monetary"/>
+                            <field name="dayflow_last_payslip_status"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- User Search View Filters for Dayflow -->
+    <record id="view_users_search_dayflow_inherit" model="ir.ui.view">
+        <field name="name">res.users.search.dayflow.inherit</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='Inactive']" position="after">
+                <separator/>
+                <filter string="Dayflow Employees" name="filter_dayflow_employee" 
+                        domain="[('dayflow_role', '=', 'employee')]"/>
+                <filter string="Dayflow HR Officers" name="filter_dayflow_hr" 
+                        domain="[('dayflow_role', '=', 'hr_officer')]"/>
+                <filter string="Dayflow Admins" name="filter_dayflow_admin" 
+                        domain="[('dayflow_role', '=', 'admin')]"/>
+                <separator/>
+                <filter string="Currently Checked In" name="filter_checked_in" 
+                        domain="[('dayflow_attendance_state', '=', 'checked_in')]"/>
+            </xpath>
+            <xpath expr="//group" position="inside">
+                <filter string="Dayflow Role" name="group_by_dayflow_role" context="{'group_by': 'dayflow_role'}"/>
+                <filter string="Department" name="group_by_department" context="{'group_by': 'dayflow_department'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Action for Dayflow Users / Roles Management -->
+    <record id="action_dayflow_users" model="ir.actions.act_window">
+        <field name="name">Dayflow Users &amp; Roles</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('share', '=', False)]</field>
+        <field name="context">{'search_default_filter_dayflow_employee': 0}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Manage Dayflow HRMS Users, Roles, and Access Privileges
+            </p>
+            <p>
+                Assign users to Dayflow Employee, HR Officer, or Admin roles to enforce access control.
+            </p>
+        </field>
+    </record>
+</odoo>
