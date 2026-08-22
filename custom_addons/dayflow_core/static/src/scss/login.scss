@@ -1,0 +1,38 @@
+/* ==========================================================================
+   Dayflow HRMS - Branded Login Styling
+   ========================================================================== */
+
+.o_login_auth {
+    background: linear-gradient(135deg, #0F172A 0%, #1E1B4B 50%, #312E81 100%) !important;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.o_login_auth .card {
+    border-radius: 18px !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4) !important;
+    backdrop-filter: blur(12px);
+    overflow: hidden;
+    max-width: 440px;
+    width: 100%;
+}
+
+.dayflow_login_header h3 {
+    letter-spacing: -0.02em;
+}
+
+.dayflow_demo_login_btn {
+    border-radius: 8px !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    padding: 0.35rem 0.65rem !important;
+    transition: all 0.2s !important;
+}
+
+.dayflow_demo_login_btn:hover {
+    transform: translateY(-2px);
+}
